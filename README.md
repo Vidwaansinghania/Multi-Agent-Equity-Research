@@ -14,7 +14,7 @@ Four analysts gather evidence. A valuation agent builds the base case. A bull an
 
 <div align="center">
 
-**[Quick start](#quick-start) · [First five minutes](#the-first-five-minutes) · [Talk to it](#talk-to-it) · [What's live](#whats-live) · [Under the hood](#under-the-hood) · [Keys and costs](#keys-and-costs)**
+**[Read the paper](https://vidwaansinghania.github.io/Multi-Agent-Equity-Research/) · [Quick start](#quick-start) · [First five minutes](#the-first-five-minutes) · [Talk to it](#talk-to-it) · [What's live](#whats-live) · [Under the hood](#under-the-hood) · [Keys and costs](#keys-and-costs)**
 
 </div>
 

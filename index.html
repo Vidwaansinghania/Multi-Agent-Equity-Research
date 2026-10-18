@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi Agent Whitepaper | Vidwaan Singhania</title>
+<meta name="description" content="Ten AI agents, eight stages, one typed BUY, HOLD or SELL call. A student working paper on building a multi-agent equity research pipeline and running it against my own research.">
+<link rel="canonical" href="https://vidwaansinghania.github.io/Multi-Agent-Equity-Research/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Multi Agent Whitepaper">
+<meta property="og:description" content="Ten AI agents, eight stages, one typed BUY, HOLD or SELL call, scored against the benchmark twelve months later.">
+<meta property="og:url" content="https://vidwaansinghania.github.io/Multi-Agent-Equity-Research/">
+<meta property="og:image" content="https://vidwaansinghania.github.io/Multi-Agent-Equity-Research/assets/img/paper-page-1.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/Archivo-Variable.woff" as="font" type="font/woff" crossorigin>
+<style>
+  /* Fonts from the Blackbox design system. Berkeley Mono is licensed and not bundled, so JetBrains Mono stands in.
+     "BX Numerals" covers digits only, which sets mono digits inside sans headlines, as the brand does. */
+  @font-face { font-family: 'JetBrains Mono'; src: url('assets/fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('assets/fonts/JetBrainsMono-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('assets/fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Archivo'; src: url('assets/fonts/Archivo-Variable.woff') format('woff'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Darker Grotesque'; src: url('assets/fonts/DarkerGrotesque-Variable.woff') format('woff'); font-weight: 300 900; font-display: swap; }
+  @font-face { font-family: 'BX Numerals'; src: url('assets/fonts/JetBrainsMono-Medium.woff2') format('woff2'); font-weight: 400 599; unicode-range: U+30-39; }
+  @font-face { font-family: 'BX Numerals'; src: url('assets/fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 600 900; unicode-range: U+30-39; }
+  @font-face { font-family: 'BX Numerals Display'; src: url('assets/fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+30-39; }
+
+  :root {
+    --jet-black: #080808; --chalk-white: #f2f2f0;
+    --background: #070707; --foreground: #f5f5f5;
+    --card: #161616; --panel: #0d0d0d; --panel-deep: #090909; --secondary: #222222; --card-border: #1a1a1a;
+    --muted-foreground: #9e9e9e; --subtle-foreground: #666664; --dim-foreground: #585857; --faint-foreground: #4a4a49;
+    --primary: #ff691f; --primary-foreground: #190f0b;
+    --button: #f2f2f0; --button-foreground: #0c0c0c;
+    --border: rgba(255,255,255,.12); --outline: rgba(255,255,255,.22); --window-border: rgba(255,255,255,.14); --control-border: rgba(255,255,255,.10);
+    --font-functional: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    --font-copy-heading: 'BX Numerals', 'Archivo', Arial, sans-serif;
+    --font-marketing-display: 'BX Numerals Display', 'Darker Grotesque', Arial, sans-serif;
+    --font-reading: 'Darker Grotesque', Arial, sans-serif;
+    --gutter: clamp(22px, 4.375vw, 56px);
+    --pad: clamp(22px, 5vw, 88px);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-functional); font-size: 14px; line-height: 1.6; }
+  a { color: inherit; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--chalk-white); color: #000; padding: 8px 14px; z-index: 20; }
+  .skip:focus { left: var(--gutter); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* sticky header, hairline underneath */
+  .header { position: sticky; top: 0; z-index: 10; height: 65px; background: rgba(7,7,7,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  .header__in { max-width: 1536px; height: 100%; margin: 0 auto; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .mark { font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; color: var(--chalk-white); }
+  .nav { display: flex; gap: 28px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .nav a { text-decoration: none; color: var(--muted-foreground); }
+  .nav a:hover { color: var(--chalk-white); }
+
+  /* framed page: vertical hairlines on both sides */
+  .frame { max-width: 1536px; margin: 0 auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+  @media (max-width: 1600px) { .frame { border-left: 0; border-right: 0; } }
+  .section { border-bottom: 1px solid var(--border); padding: clamp(56px, 9vw, 130px) var(--pad) clamp(48px, 8vw, 110px); }
+  .hero { padding-top: clamp(56px, 8vw, 110px); padding-bottom: clamp(48px, 6vw, 80px); }
+
+  .eyebrow { display: inline-flex; align-items: center; gap: 14px; margin: 0 0 22px; font-size: 11px; line-height: 1.5; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-foreground); }
+  .eyebrow::before { content: ""; width: 10px; height: 10px; background: var(--primary); flex: none; }
+
+  h1, h2, h3 { font-family: var(--font-copy-heading); font-weight: 500; color: var(--chalk-white); margin: 0; }
+  h1 { font-size: clamp(2.9rem, 7.6vw, 7.5rem); line-height: .95; letter-spacing: -.015em; max-width: 14ch; }
+  h2 { font-size: clamp(2.2rem, 4.6vw, 3.9rem); line-height: .95; letter-spacing: -.015em; max-width: 18ch; }
+  .lede { font-family: var(--font-reading); font-weight: 500; font-size: clamp(1.25rem, 1.9vw, 1.6rem); line-height: 1.25; color: var(--muted-foreground); max-width: 40rem; margin: 26px 0 0; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 15px 22px; border-radius: 9999px; border: 1px solid transparent; font: 700 13px/19.5px var(--font-functional); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; cursor: pointer; background: var(--button); color: var(--button-foreground); transition: background-color .2s, color .2s, border-color .2s; }
+  .btn:hover { background: #fff; }
+  .btn--outline { background: transparent; color: var(--foreground); border-color: var(--outline); padding: 15px 24px; }
+  .btn--outline:hover { background: rgba(255,255,255,.08); }
+  .btn--sm { height: 36px; padding: 9px 20px; font-size: 12px; line-height: 18px; }
+
+  /* stat row: columns share hairlines */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 0; padding: 0; list-style: none; }
+  .stat { padding: 28px 24px; border-left: 1px solid var(--border); }
+  .stat:first-child { border-left: 0; }
+  .stat__v { font-family: var(--font-marketing-display); font-weight: 400; font-size: clamp(2.4rem, 4vw, 3.1rem); line-height: 1; letter-spacing: -.04em; color: var(--chalk-white); }
+  .stat__l { margin-top: 14px; font-size: 12px; line-height: 1.5; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-foreground); }
+
+  /* feature cards: square, butted hairlines */
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 56px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--card-border); border-left: 1px solid var(--card-border); }
+  .card { background: var(--panel); border-right: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border); padding: 34px 32px 30px; display: flex; flex-direction: column; }
+  .card__i { font-size: 13px; font-weight: 700; letter-spacing: .1em; color: var(--muted-foreground); }
+  .card h3 { margin: 18px 0 16px; font-size: clamp(1.9rem, 2.6vw, 2.4rem); line-height: 1; font-weight: 600; letter-spacing: -.01em; }
+  .card p { margin: 0; font-family: var(--font-reading); font-size: 1.25rem; line-height: 1.25; font-weight: 500; color: var(--muted-foreground); }
+  .card ul { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--border); }
+  .card li { padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.5; letter-spacing: .02em; color: var(--muted-foreground); }
+  .card__note { margin-top: 18px; font-size: 12px; line-height: 1.5; letter-spacing: .02em; color: var(--muted-foreground); }
+
+  /* terminal-style window around the PDF */
+  .window { margin-top: 48px; background: var(--panel-deep); border: 1px solid var(--window-border); border-radius: 10px; overflow: hidden; }
+  .window__bar { position: relative; display: flex; align-items: center; height: 56px; padding: 0 18px; border-bottom: 1px solid var(--border); }
+  .window__dots { display: flex; gap: 10px; }
+  .window__dots span { width: 14px; height: 14px; border-radius: 50%; background: var(--secondary); }
+  .window__title { position: absolute; left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: .06em; color: var(--muted-foreground); pointer-events: none; }
+  .window__body { background: var(--panel); }
+  .window iframe { display: block; width: 100%; height: min(92vh, 66rem); min-height: 38rem; border: 0; background: #1a1a1a; }
+  .window__pages { display: none; }
+  .window__pages img { display: block; width: 100%; height: auto; }
+  .window__pages a + a { display: block; border-top: 1px solid var(--border); }
+  .live { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-foreground); }
+  .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+  .linkrow { margin-top: 18px; font-size: 13px; color: var(--muted-foreground); }
+  .linkrow a { color: var(--chalk-white); }
+
+  .footer { padding: 36px var(--pad) 56px; font-size: 12px; line-height: 1.7; letter-spacing: .02em; color: var(--muted-foreground); }
+  .footer p { margin: 0 0 10px; max-width: 60rem; }
+  .footer a { color: var(--chalk-white); }
+
+  @media (max-width: 1000px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:nth-child(odd) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .window iframe { display: none; }
+    .window__pages { display: block; }
+  }
+  @media (max-width: 640px) {
+    .nav { display: none; }
+    .cards { grid-template-columns: 1fr; }
+    .window__title { position: static; text-align: left; padding-left: 14px; }
+    .window__dots { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#paper">Skip to the paper</a>
+
+<header class="header">
+  <div class="header__in">
+    <a class="mark" href="#top">Multi Agent</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#pipeline">Pipeline</a>
+      <a href="#paper">Paper</a>
+      <a href="https://github.com/Vidwaansinghania/Multi-Agent-Equity-Research" rel="noopener">Code &#8599;</a>
+    </nav>
+    <a class="btn btn--sm" href="#paper">Read the paper</a>
+  </div>
+</header>
+
+<div class="frame" id="top">
+  <main>
+    <section class="section hero">
+      <p class="eyebrow">Student working paper &middot; October 2026</p>
+      <h1>10 agents.<br>One call.</h1>
+      <p class="lede">I wrote equity research on eighteen companies with an AI model, then built a version where ten agents gather evidence, argue and rule on each call. I ran both on the same stocks. This is what I learned.</p>
+      <div class="actions">
+        <a class="btn" href="#paper">Read the paper</a>
+        <a class="btn btn--outline" href="https://github.com/Vidwaansinghania/Multi-Agent-Equity-Research" rel="noopener">View the code &#8599;</a>
+      </div>
+    </section>
+
+    <ul class="stats" aria-label="The paper in four numbers">
+      <li class="stat"><div class="stat__v">10</div><div class="stat__l">Agents, in 8 stages</div></li>
+      <li class="stat"><div class="stat__v">5 of 6</div><div class="stat__l">Same rating as my own research</div></li>
+      <li class="stat"><div class="stat__v">18</div><div class="stat__l">Companies in my own research</div></li>
+      <li class="stat"><div class="stat__v">0 of 30</div><div class="stat__l">Calls scored. First review 20 June 2027</div></li>
+    </ul>
+
+    <section class="section" id="pipeline">
+      <p class="eyebrow">The pipeline</p>
+      <h2>Evidence, base case, debate, ruling.</h2>
+      <p class="lede">A person running Claude Code sequences the stages and builds the files. The agents do the analysis, and each run ends in a typed decision record.</p>
+      <ol class="cards">
+        <li class="card"><span class="card__i">01</span><h3>Evidence</h3><p>Four analysts work at the same time, and none sees another's output.</p>
+          <ul><li>Fundamentals</li><li>Market</li><li>News</li><li>Industry</li></ul></li>
+        <li class="card"><span class="card__i">02</span><h3>Base case</h3><p>One valuation agent builds the numbers the judge rules on. It may not state a rating.</p>
+          <ul><li>Discounted cash flow</li><li>Comparables cross-check</li><li>Three weighted scenarios</li></ul></li>
+        <li class="card"><span class="card__i">03</span><h3>Debate</h3><p>A bull and a bear each attack the base case on the same model, at the same time.</p>
+          <ul><li>Name an assumption</li><li>Compute what a new value does</li><li>Neither can answer the other</li></ul></li>
+        <li class="card"><span class="card__i">04</span><h3>Judgment</h3><p>The judge maps the probability-weighted twelve-month return onto three bands.</p>
+          <ul><li>BUY</li><li>HOLD</li><li>SELL</li></ul></li>
+        <li class="card"><span class="card__i">05</span><h3>Risk gate</h3><p>A portfolio check, not a fourth opinion. It cannot change the rating.</p>
+          <ul><li>Concentration</li><li>Correlation with holdings</li><li>Currency round trip</li></ul></li>
+        <li class="card"><span class="card__i">06</span><h3>Report</h3><p>A writer publishes the report, the model workbook and every agent's output.</p>
+          <ul><li>Report PDF</li><li>Model XLSX</li><li>Workpapers DOCX</li></ul></li>
+      </ol>
+      <p class="card__note">Preflight and close make eight stages in all. The full description is in the repo's <a href="https://github.com/Vidwaansinghania/Multi-Agent-Equity-Research/blob/main/docs/03-pipeline.md" rel="noopener" style="color:var(--chalk-white)">pipeline notes</a>.</p>
+    </section>
+
+    <section class="section" id="paper">
+      <p class="eyebrow">Multi Agent Whitepaper &middot; 10 pages</p>
+      <h2>Read what I found.</h2>
+      <p class="lede">Agreement proves less than it looks like, because I built both methods and the same AI reasons in each. The agents were more useful as auditors than as second opinions.</p>
+      <div class="actions">
+        <a class="btn" href="papers/multi-agent-whitepaper.pdf">Download the PDF</a>
+        <a class="btn btn--outline" href="https://github.com/Vidwaansinghania/Multi-Agent-Equity-Research" rel="noopener">Code on GitHub &#8599;</a>
+      </div>
+      <div class="window">
+        <div class="window__bar">
+          <div class="window__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="window__title">multi-agent-whitepaper.pdf &middot; 10 pages</div>
+        </div>
+        <div class="window__body">
+          <iframe src="papers/multi-agent-whitepaper.pdf#view=FitH" title="Multi Agent Whitepaper, 10-page PDF"></iframe>
+          <div class="window__pages">
+            <a href="papers/multi-agent-whitepaper.pdf"><img src="assets/img/paper-page-1.png" alt="Multi Agent Whitepaper, page 1: summary and the numbers" width="857" height="1109" loading="lazy"></a>
+            <a href="papers/multi-agent-whitepaper.pdf"><img src="assets/img/paper-page-2.png" alt="Multi Agent Whitepaper, page 2" width="857" height="1109" loading="lazy"></a>
+          </div>
+        </div>
+      </div>
+      <p class="linkrow">If the viewer is blank in your browser, <a href="papers/multi-agent-whitepaper.pdf">open the PDF directly</a>. Pages 1 and 2 are shown on small screens.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>A student project, written for learning. Nothing here is investment advice. I own some of the stocks discussed, and the disclosure is on the last page of the paper.</p>
+    <p>By Vidwaan Singhania, BCom student at the University of Victoria. Code and docs are Apache-2.0 (see <a href="https://github.com/Vidwaansinghania/Multi-Agent-Equity-Research/blob/main/LICENSE" rel="noopener">LICENSE</a> and <a href="https://github.com/Vidwaansinghania/Multi-Agent-Equity-Research/blob/main/NOTICE" rel="noopener">NOTICE</a>). The role split is credited to <a href="https://github.com/TauricResearch/TradingAgents" rel="noopener">TradingAgents</a> (Tauric Research, Apache-2.0).</p>
+    <p>Page styling follows the Blackbox design system in colour and type. It has no connection to Blackbox. <a href="https://vidwaansinghania.github.io/">vidwaansinghania.github.io</a></p>
+  </footer>
+</div>
+</body>
+</html>
