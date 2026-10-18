@@ -329,4 +329,4 @@ Nothing this process produces is investment advice. Every report it builds says 
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The role decomposition is credited to [TradingAgents](https://github.com/TauricResearch/TradingAgents) (Apache-2.0).
+Apache-2.0. See [LICENSE](LICENSE). Anyone who uses or builds on this work must keep the [NOTICE](NOTICE) file and credit Vidwaan Singhania. The role decomposition is credited to [TradingAgents](https://github.com/TauricResearch/TradingAgents) (Apache-2.0).
