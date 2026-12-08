@@ -2,6 +2,10 @@
 
 # Multi-Agent-Equity-Research
 
+![Three pages of the example report: cover with a HOLD rating, financial analysis and valuation](assets/img/report-preview.png)
+
+<sub>Three pages from the [example run](example/) on Acme Materials, an invented company.</sub>
+
 ### Ten AI agents, eight stages, one typed BUY / HOLD / SELL record, scored against the benchmark twelve months later.
 
 Four analysts gather evidence. A valuation agent builds the base case. A bull and a bear attack it. A judge rules, a risk gate checks the portfolio, and a writer publishes a report, a model workbook and a full audit trail.
